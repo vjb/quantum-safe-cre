@@ -58,10 +58,10 @@ The tests check valid payments, forged signatures, altered recipients and amount
 
 ## Limits
 
-- **The small on-chain proof wrapper is not quantum-safe itself.** To make an SP1 proof cheap enough to check on Ethereum, SP1 wraps its hash-based proof inside a classic elliptic-curve proof (BN254 Groth16 or PLONK), which is vulnerable to Shor's algorithm on a large quantum computer. Today this setup cuts the gas cost of using a Dilithium key on Ethereum, rather than giving end-to-end quantum safety on-chain.
-- **Making a real proof needs heavy memory or cloud hardware.** Local SP1 Groth16 proving requires Linux or Docker and at least 16 GB of RAM (roughly 14 GB for the final wrapping step alone; 32 GB+ recommended, or 64 GB+ for PLONK). On a warm cloud GPU machine with one NVIDIA L4 (24 GB VRAM, 32 GB RAM), one proof takes roughly 45 to 90 seconds and costs about \$0.01 to \$0.03 in compute, or dynamic auction fees on the Succinct Prover Network. Because no real proof was generated here, the contract tests prove the vault's rules, not the proof math.
-- **It uses Round-3 Dilithium, not final FIPS 204 ML-DSA.** The `pqc_dilithium` 0.2 crate implements NIST's Round-3 CRYSTALS-Dilithium Mode 3 specification rather than the finalized August 2024 FIPS 204 standard, which changed the commitment hash length and added a domain prefix.
-- **This is an unaudited prototype with no live deployment.** No private keys, RPC URLs, or live contracts are included. Do not store real funds in it.
+- **The final on-chain proof check is not quantum-safe.** SP1 shrinks its proof for Ethereum using classic elliptic-curve math (BN254), which a large quantum computer could break, so today this cuts Dilithium gas costs rather than giving end-to-end quantum safety on-chain.
+- **No real zero-knowledge proof was generated here.** Local proving needs Linux or Docker with at least 16 GB of RAM ([SP1 hardware docs](https://docs.succinct.xyz/docs/sp1/generating-proofs/hardware-requirements)), and an unmeasured estimate on a single cloud L4 GPU puts one proof at roughly 45 to 90 seconds and 1 to 3 cents ([Google Cloud GPU pricing](https://cloud.google.com/compute/gpus-pricing)). Because we used `MockSP1Verifier`, the tests prove the vault's rules, not the proof math.
+- **Round-3 Dilithium, not final ML-DSA.** It uses NIST's Round-3 CRYSTALS-Dilithium draft (`pqc_dilithium` 0.2) rather than the finalized August 2024 FIPS 204 standard.
+- **Prototype only.** It has had no outside security review and includes no live deployment or wallet keys; do not store real funds in it.
 
 ## More
 
