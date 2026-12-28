@@ -2,11 +2,11 @@
 
 This project lets a wallet sign a payment with a quantum-resistant key, checks that signature off-chain, and unlocks funds in a smart contract only when the proof matches.
 
-Quantum-resistant keys and signatures are thousands of bytes long, so checking one directly on Ethereum costs far too much in transaction fees. Moving the signature check into an off-chain proof program lets the smart contract check a small receipt instead of running the lattice math itself.
+Quantum-resistant keys and signatures are thousands of bytes long, so checking one directly on Ethereum costs far too much in transaction fees. Moving the signature check into an off-chain proof program lets the smart contract check a small receipt instead of running the heavy signature math itself.
 
 ## Try it
 
-You need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh). No wallet keys, accounts, or paid services are used.
+You need [Rust](https://rustup.rs). No wallet keys, accounts, or paid services are used.
 
 ```sh
 git clone https://github.com/vjb/quantum-safe-cre.git
@@ -21,13 +21,13 @@ The first build took 54 seconds when tested on Windows (and under a second once 
 ```mermaid
 sequenceDiagram
     participant W as Wallet client
-    participant P as Off-chain proof program (SP1)
+    participant P as Proof program (SP1)
     participant V as On-chain verifier
     participant C as Vault contract
     W->>P: Signed payment request, public key, signature
     Note over P: Check signature and payment fields
     P->>C: Signed payment details and proof
-    C->>C: Check signer key, chain, vault address, recipient, amount, one-time number
+    Note over C: Check key, chain, vault, recipient, amount, nonce
     C->>V: Does this proof match this program and these payment details?
     alt Proof and every payment rule match
         V-->>C: Valid
@@ -59,7 +59,7 @@ The tests check valid payments, forged signatures, altered recipients and amount
 ## Limits
 
 - **The final on-chain proof check is not quantum-safe.** SP1 shrinks its proof for Ethereum using classic elliptic-curve math (BN254), which a large quantum computer could break, so today this cuts Dilithium gas costs rather than giving end-to-end quantum safety on-chain.
-- **No real zero-knowledge proof was generated here.** Local proving needs Linux or Docker with at least 16 GB of RAM ([SP1 hardware docs](https://docs.succinct.xyz/docs/sp1/generating-proofs/hardware-requirements)), and an unmeasured estimate on a single cloud L4 GPU puts one proof at roughly 45 to 90 seconds and 1 to 3 cents ([Google Cloud GPU pricing](https://cloud.google.com/compute/gpus-pricing)). Because we used `MockSP1Verifier`, the tests prove the vault's rules, not the proof math.
+- **No real zero-knowledge proof was generated here.** Local proving needs Linux or Docker with at least 16 GB of RAM ([SP1 hardware docs](https://docs.succinct.xyz/docs/sp1/getting-started/hardware-requirements)), and an unmeasured estimate on a single cloud L4 GPU puts one proof at roughly 45 to 90 seconds and 1 to 3 cents ([Google Cloud GPU pricing](https://cloud.google.com/compute/gpus-pricing)). Because we used `MockSP1Verifier`, the tests prove the vault's rules, not the proof math.
 - **Round-3 Dilithium, not final ML-DSA.** It uses NIST's Round-3 CRYSTALS-Dilithium draft (`pqc_dilithium` 0.2) rather than the finalized August 2024 FIPS 204 standard.
 - **Prototype only.** It has had no outside security review and includes no live deployment or wallet keys; do not store real funds in it.
 
