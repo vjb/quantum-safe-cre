@@ -1,39 +1,47 @@
+use crate::models::SignedTransferIntent;
 use std::fs;
+use std::io;
 use std::path::Path;
-use tracing::info;
-use crate::models::IntentPayload;
 
-pub fn export_intent_to_file(payload: &IntentPayload, filepath: &Path) {
-    let serialized = serde_json::to_string_pretty(payload).expect("Failed to serialize intent payload");
-    fs::write(filepath, &serialized).expect("Failed to write intent to file");
-    
-    let metadata = fs::metadata(filepath).expect("Failed to read file metadata");
-    info!("Successfully exported intent to {}. Size: {} bytes", filepath.display(), metadata.len());
+pub fn export_intent_to_file(payload: &SignedTransferIntent, filepath: &Path) -> io::Result<()> {
+    let serialized = serde_json::to_string_pretty(payload)
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+    fs::write(filepath, serialized)
+}
+
+pub fn load_intent_from_file(filepath: &Path) -> io::Result<SignedTransferIntent> {
+    let raw = fs::read_to_string(filepath)?;
+    serde_json::from_str(&raw).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::crypto::IntentSigner;
+    use crate::models::TransferAuthorization;
+    use sp1_pqc_verifier::verify_and_encode_intent;
     use tempfile::tempdir;
-    use std::fs;
 
     #[test]
-    fn test_intent_export_and_import() {
+    fn test_intent_export_import_and_verify() {
         let dir = tempdir().unwrap();
         let filepath = dir.path().join("intent.json");
-        
-        let payload = IntentPayload {
-            message: "Transfer 10 USDC".to_string(),
-            public_key_hex: "0xabc123".to_string(),
-            signature_hex: "0xdef456".to_string(),
-        };
 
-        export_intent_to_file(&payload, &filepath);
-        
-        assert!(filepath.exists());
-        let file_content = fs::read_to_string(&filepath).unwrap();
-        let deserialized: IntentPayload = serde_json::from_str(&file_content).unwrap();
-        
-        assert_eq!(payload, deserialized);
+        let signer = IntentSigner::new();
+        let auth = TransferAuthorization {
+            recipient: "0x2222222222222222222222222222222222222222".to_string(),
+            amount_wei: "500000000000000000".to_string(),
+            chain_id: 84532,
+            vault: "0x1111111111111111111111111111111111111111".to_string(),
+            nonce: 42,
+        };
+        let signed = signer.sign_authorization(&auth).unwrap();
+
+        export_intent_to_file(&signed, &filepath).unwrap();
+        let loaded = load_intent_from_file(&filepath).unwrap();
+        assert_eq!(signed, loaded);
+
+        let public_values = verify_and_encode_intent(&loaded).unwrap();
+        assert_eq!(public_values.len(), 192);
     }
 }
