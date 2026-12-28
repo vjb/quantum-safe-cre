@@ -10,6 +10,7 @@
 - `2-sp1-coprocessor/script/` — SP1 host runner for `--execute`, `--prove-groth16`, and `--prove-plonk` (requires `sp1up -v v6.0.2`).
 - `4-base-sepolia-vault/src/` — `ISP1Verifier.sol` and `QuantumVault.sol`.
 - `4-base-sepolia-vault/test/` — Tuple-registered `MockSP1Verifier.sol` (test-only) and `QuantumVault.t.sol`.
+- `.claude/skills/update-payment-format/SKILL.md` — Procedure for updating the signed preimage and ABI public values across Rust and Solidity.
 
 ## Commands
 
@@ -30,4 +31,4 @@ cd 4-base-sepolia-vault && forge test -vvv
 
 ## Making changes
 
-If you change `CommittedPublicValues` or `AuthorizationPreimage` in `2-sp1-coprocessor/verifier/src/lib.rs`, update `QuantumVault.sol` in lockstep and regenerate the shared 192-byte cross-language hex test vector checked by both `test_cross_language_abi_vector_matches_solidity` and `testCrossLanguageRustPublicValuesMatchSolidityAbi`.
+If you change `CommittedPublicValues` or `AuthorizationPreimage` in `2-sp1-coprocessor/verifier/src/lib.rs`, follow [`.claude/skills/update-payment-format/SKILL.md`](.claude/skills/update-payment-format/SKILL.md) to update `QuantumVault.sol` in lockstep and regenerate the shared cross-language hex test vector checked by both `test_cross_language_abi_vector_matches_solidity` and `testCrossLanguageRustPublicValuesMatchSolidityAbi`.
