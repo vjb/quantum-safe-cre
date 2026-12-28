@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "1-client",
+    "2-sp1-coprocessor/verifier",
+]
+exclude = [
+    "2-sp1-coprocessor/program",
+    "2-sp1-coprocessor/script",
+]
+resolver = "2"
