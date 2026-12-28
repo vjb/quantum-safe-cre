@@ -1,5 +1,0 @@
-pytest
-web3
-google-cloud-batch
-google-cloud-storage
-python-dotenv
