@@ -1,26 +1,12 @@
-# Rust/Cargo
+# Rust / Cargo
 /target/
 **/target/
-Cargo.lock
 **/*.rs.bk
 
-# Node.js
-node_modules/
-**/node_modules/
-dist/
-build/
-.npm/
-local-cre-sdk/
-
-# SP1 & Cryptography
+# SP1
 .sp1/
 program/elf/
 proof.bin
-
-# OS & Environment
-.DS_Store
-.env
-*.log
 
 # Foundry
 cache/
@@ -29,27 +15,18 @@ broadcast/
 4-base-sepolia-vault/cache/
 4-base-sepolia-vault/out/
 4-base-sepolia-vault/broadcast/
-4-base-sepolia-vault/lib/
+
+# OS & Environment
+.DS_Store
+.env
+.env.*
+*.log
 
 # Editor
 .vscode/
 .idea/
 
-# Terraform
-.terraform/
-.terraform.lock.hcl
-terraform.tfstate
-terraform.tfstate.backup
-infrastructure/.terraform/
-infrastructure/.terraform.lock.hcl
-infrastructure/terraform.tfstate
-infrastructure/terraform.tfstate.backup
-infrastructure/function-source.zip
-
-# Ephemeral Local Payloads
+# Local ephemeral artifacts
 intent.json
 proof.json
-demo_debug.log
-sp1-node.log
 1-client/intent.json
-archive/
