@@ -65,7 +65,7 @@ The tests check valid payments, forged signatures, altered recipients and amount
 
 ## More
 
-[Proof for the claims here](docs/PROOF.md) · [Lessons learned](LESSONS.md) · [Guide for coding agents](AGENTS.md)
+[Proof for the claims here](docs/PROOF.md) · [Lessons learned](LESSONS.md) · [Guide for coding agents](AGENTS.md) · [Agent skill](.claude/skills/update-payment-format/SKILL.md)
 
 ## Credits and licence
 
